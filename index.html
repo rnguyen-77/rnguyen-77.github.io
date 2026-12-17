@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ronald Nguyen | Computer Engineering Portfolio</title>
+<meta name="claude:search" content="A dark, single-page engineering portfolio for a computer engineering student, with an animated circuit-trace background. Visitors scroll through featured hardware and embedded projects with photos, schematics, and linked lab reports, then experience, a skills table, a build log, and an about section. Similar to a personal developer portfolio or project showcase site.">
 <meta name="description" content="Portfolio of Ronald Nguyen, Computer Engineering and Computer Science student at Northeastern University.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -262,6 +263,7 @@ nav ul::-webkit-scrollbar{display:none}
 @media (max-width:820px){.spec dd:has(.coop){grid-column:1/-1}}
 .result{border-left:3px solid var(--ch2);background:rgba(58,214,232,.07);padding:.65rem 1rem;margin:0 0 1.25rem;font-weight:500}
 .result b{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ch2);margin-bottom:.15rem}
+.project.incoming>header{border-bottom:0}
 </style>
 </head>
 <body>
@@ -295,7 +297,7 @@ nav ul::-webkit-scrollbar{display:none}
       <h1>Ronald<br>Nguyen</h1>
       <p class="lede">Computer Engineering and Computer Science student at Northeastern, building where hardware meets software: FPGAs, embedded prototypes, and the C++ and Python tools around them.</p>
       <div class="links">
-        <a class="btn primary pdf" href="Ronald_Nguyen_Resume.pdf?v=5" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a class="btn primary pdf" href="Ronald_Nguyen_Resume.pdf?v=7" target="_blank" rel="noopener">Resume (PDF)</a>
         <a class="btn" href="https://www.linkedin.com/in/ronaldnguyen77" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" href="https://github.com/rnguyen-77" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="mailto:ronaldnguyen17@gmail.com" target="_top">Email</a>
@@ -313,8 +315,8 @@ nav ul::-webkit-scrollbar{display:none}
     <h2>Summary</h2>
     <p class="statement">Hands-on experience in digital logic, embedded prototyping, and production C++ and Python, including a six-month co-op on CT imaging systems at Analogic. Expected graduation: May 2029.</p>
     <dl class="objective">
-      <div><dt>Looking for</dt><dd>Electrical, hardware, and embedded roles; open to software internships for summer</dd></div>
-      <div><dt>Available</dt><dd>Spring 2027 co-op · Summer 2027 internship</dd></div>
+      <div><dt>Up next</dt><dd>Electrical Engineering Co-op at Midé Technology, starting January 2027</dd></div>
+      <div><dt>Open to</dt><dd>Summer 2027 internships in hardware, embedded, or software</dd></div>
       <div><dt>Focus areas</dt><dd>Embedded systems, FPGAs, PCB design, hardware/software integration</dd></div>
     </dl>
   </div>
@@ -324,6 +326,59 @@ nav ul::-webkit-scrollbar{display:none}
   <div class="wrap">
     <h2>Projects</h2>
     <p class="intro">Each project shows what I built, how I approached it, and what I learned. Click any image to enlarge it. Full reports are linked under each project.</p>
+
+    <article class="project" id="spider">
+      <header>
+        <div>
+          <h3>Spider hexapod robot in C++</h3>
+          <p>Embedded C++ on an ARM/FPGA board, from register-level servo control to a six-legged robot that walks, turns, and follows a path</p>
+        </div>
+        <span class="status">Complete</span>
+      </header>
+      <div class="proj-body">
+        <dl class="spec">
+          <dt>Platform</dt><dd>Terasic Spider robot (DE10-Nano), Intel DE1-SoC</dd>
+          <dt>Language</dt><dd>C++ (g++, Make) on embedded Linux over SSH</dd>
+          <dt>Interface</dt><dd>Memory-mapped I/O through /dev/mem and mmap</dd>
+          <dt>Dates</dt><dd>Nov – Dec 2026</dd>
+          <dt>Context</dt><dd>EECE 2160 Embedded Design, Labs 6–8, with a lab partner</dd>
+        </dl>
+        <div class="write">
+          <p class="result"><b>Result</b>A six-legged robot that stands up smoothly, tests each leg, walks forward and backward, turns left and right, and walks a square path, all from a C++ command menu.</p>
+          <h4>Goal</h4>
+          <p>Control hardware directly from C++ running on the board's ARM processor: first the DE1-SoC's LEDs, switches, and push buttons, then the 18 servos on a six-legged robot, building up to a full walking gait.</p>
+          <h4>What I did</h4>
+          <ul class="tight">
+            <li>Mapped the FPGA's I/O registers into a Linux program with /dev/mem and mmap, using bit masks to read switches and push buttons and set single LEDs without disturbing the others.</li>
+            <li>Built a 10-bit push-button counter with increment, decrement, shift, and reset, then refactored it into DE1SoCfpga and LEDControl classes, with setup and cleanup handled by the constructor and destructor.</li>
+            <li>Completed a Motor class that converts angles to PWM duty cycles (0.5–2.5 ms) and speeds to delay values, mirrors the right-side legs so a positive angle means forward and up on every leg, and checks a ready bit before each move.</li>
+            <li>Built a SpiderLeg class from three Motor objects to move a leg's hip, knee, and ankle together, and scripted three walking steps and a wave.</li>
+            <li>Fixed a jittery startup that hyperextended the legs: the legs now start flat, the knees lower from 90° to 45° in 5° steps, and the code waits 20 ms before polling the servos' ready bit so a new move can't start before the last one finishes.</li>
+            <li>Added backward walking, left and right turns, and a square-path routine to the Spider class on top of its tripod gait, each with a command in the menu.</li>
+            <li>Found an integer-division bug that made the servo speed setting do nothing, and a missing Makefile dependency that kept edits to Spider.cpp from being rebuilt.</li>
+          </ul>
+          <h4>Challenges and results</h4>
+          <p>The robot's right-side servos are mounted mirrored, so the same angle moved them the opposite way; negating those angles inside the Motor class gave every leg one convention. To keep the servos from getting new commands mid-motion, each pose waits on the hardware's ready bit, then sends all three joint angles back to back so the leg moves as one. Both programs compiled without warnings and ran on the robot.</p>
+          <p>Turning took the most tuning. Each tripod lifts and swings its hips in the air, right legs one way and left legs the other, then all six legs push back to center on the ground, rotating the body about 13° per step. Seven steps made a 90° corner, and I cut each side from 8 steps to 5 after the robot walked into a wall. It finished the square close to where it started, with the small drift coming from foot slip on carpet.</p>
+        </div>
+      </div>
+      <div class="gallery">
+        <figure class="shot"><img src="images/spider-standing.jpg" alt="The robot standing on its own after the new startup" loading="lazy"><figcaption>Standing on its own after the new startup</figcaption></figure>
+        <figure class="shot"><img src="images/spider-legs-flat.jpg" alt="Legs starting flat before the robot stands" loading="lazy"><figcaption>Legs start flat before standing</figcaption></figure>
+        <figure class="shot"><img src="images/spider-square-path.jpg" alt="The robot partway around its square path" loading="lazy"><figcaption>Partway around the square path</figcaption></figure>
+        <figure class="shot fit"><img src="images/spider-menu.png" alt="Terminal output of the command menu" loading="lazy"><figcaption>Command menu: forward, backward, left, right, path</figcaption></figure>
+        <figure class="shot"><img src="images/spider-robot.jpg" alt="The Terasic Spider robot connected over Ethernet" loading="lazy"><figcaption>The Terasic Spider robot connected over Ethernet</figcaption></figure>
+        <figure class="shot"><img src="images/spider-leg-sequence.jpg" alt="Running the walking sequence on the front leg" loading="lazy"><figcaption>Running the walking sequence on the front leg</figcaption></figure>
+        <figure class="shot"><img src="images/spider-leg-moved.jpg" alt="Leg moved by the push-button program" loading="lazy"><figcaption>Leg moved by the push-button program</figcaption></figure>
+        <figure class="shot fit"><img src="images/spider-terminal.png" alt="Terminal output of the leg sequence" loading="lazy"><figcaption>Terminal output of the leg sequence</figcaption></figure>
+        <figure class="shot"><img src="images/de1-led-counter.jpg" alt="10-bit push-button counter on the DE1-SoC's LEDs" loading="lazy"><figcaption>10-bit push-button counter on the DE1-SoC's LEDs</figcaption></figure>
+      </div>
+      <div class="proj-foot">
+        <a class="pdf" href="reports/spider-walking-report.pdf" target="_blank" rel="noopener">Spider walking lab report (PDF)</a>
+        <a class="pdf" href="reports/spider-servo-report.pdf" target="_blank" rel="noopener">Spider servo lab report (PDF)</a>
+        <a class="pdf" href="reports/cpp-mmio-report.pdf" target="_blank" rel="noopener">C++ memory-mapped I/O lab report (PDF)</a>
+      </div>
+    </article>
 
     <article class="project" id="canboard">
       <header>
@@ -582,10 +637,16 @@ nav ul::-webkit-scrollbar{display:none}
     <h3 style="margin:3rem 0 1rem">More work</h3>
     <div class="small-grid">
       <div class="small" id="labs">
-        <figure class="shot fit"><img src="images/circuits-fft.png" alt="LTspice FFT of a 1 kHz square wave" loading="lazy"><figcaption>LTspice FFT of a 1 kHz square wave</figcaption></figure>
-        <h3>Circuits and signals labs</h3>
-        <p>EECE 2150. I built an inverting op-amp amplifier (designed for a gain of −10, measured −9.40, with clipping at the ±10 V rails), then extended it into a summing amplifier that adds a −1 V DC offset. I measured an RC circuit's time constant at 2.07 ms against an expected 2 ms, with its −3 dB point near 80 Hz. On the signals side, I built square and triangle waves from odd harmonics in LTspice and MATLAB, demonstrated aliasing below the Nyquist rate, captured real signals through an NI USB DAQ to show quantization, and modeled lab instruments as Thevenin equivalents within about 1% of measurement.</p>
-        <div class="card-links"><a class="pdf" href="reports/op-amp-report.pdf" target="_blank" rel="noopener">Op-amp lab (PDF)</a> <a class="pdf" href="reports/rc-circuits-report.pdf" target="_blank" rel="noopener">RC circuits lab (PDF)</a> <a class="pdf" href="reports/daq-sampling-report.pdf" target="_blank" rel="noopener">DAQ sampling lab (PDF)</a> <a class="pdf" href="reports/fourier-analysis-report.pdf" target="_blank" rel="noopener">Fourier lab (PDF)</a> <a class="pdf" href="reports/matlab-sinusoids-report.pdf" target="_blank" rel="noopener">MATLAB sinusoids lab (PDF)</a> <a class="pdf" href="reports/thevenin-equivalents-report.pdf" target="_blank" rel="noopener">Thevenin lab (PDF)</a></div>
+        <figure class="shot"><img src="images/active-filter-breadboard.jpg" alt="Active high-pass filter on an LT1490 op-amp" loading="lazy"><figcaption>Active high-pass filter on an LT1490 op-amp</figcaption></figure>
+        <h3>Op-amps, active filters, and an ECG front end</h3>
+        <p>EECE 2150. I built inverting and summing op-amp amplifiers (gain measured at −9.40 against −10, clipping at the ±10 V rails), then designed active low- and high-pass filters in LTspice and built the high-pass on an LT1490: a gain of about 2 as designed, a 140 Hz cutoff against 159 Hz, and a high-frequency rolloff from the op-amp's gain-bandwidth that made the real circuit a band-pass. For an ECG front end, I built a battery-powered AD627 instrumentation amplifier and measured a CMRR of at least 67 dB. I also measured an RC time constant at 2.07 ms against 2 ms and modeled lab instruments as Thevenin equivalents within about 1%.</p>
+        <div class="card-links"><a class="pdf" href="reports/op-amp-report.pdf" target="_blank" rel="noopener">Op-amp lab (PDF)</a> <a class="pdf" href="reports/active-filters-sim-report.pdf" target="_blank" rel="noopener">Filter simulation lab (PDF)</a> <a class="pdf" href="reports/active-filter-build-report.pdf" target="_blank" rel="noopener">Filter build lab (PDF)</a> <a class="pdf" href="reports/instrumentation-amp-report.pdf" target="_blank" rel="noopener">Instrumentation amp lab (PDF)</a> <a class="pdf" href="reports/rc-circuits-report.pdf" target="_blank" rel="noopener">RC circuits lab (PDF)</a> <a class="pdf" href="reports/thevenin-equivalents-report.pdf" target="_blank" rel="noopener">Thevenin lab (PDF)</a></div>
+      </div>
+      <div class="small" id="signals">
+        <figure class="shot fit"><img src="images/ecg-fft.png" alt="FFT of an ECG signal in MATLAB" loading="lazy"><figcaption>FFT of an ECG signal in MATLAB</figcaption></figure>
+        <h3>Signals and data acquisition</h3>
+        <p>EECE 2150. In MATLAB, I used the FFT to find a voice's pitch and harmonics, read a 72 BPM heart rate from an ECG, and removed 60 Hz power-line noise by editing the signal's spectrum. I also captured real signals through an NI USB DAQ to show quantization and aliasing, and built square and triangle waves from odd harmonics in LTspice and MATLAB.</p>
+        <div class="card-links"><a class="pdf" href="reports/frequency-content-report.pdf" target="_blank" rel="noopener">Frequency content lab (PDF)</a> <a class="pdf" href="reports/daq-sampling-report.pdf" target="_blank" rel="noopener">DAQ sampling lab (PDF)</a> <a class="pdf" href="reports/fourier-analysis-report.pdf" target="_blank" rel="noopener">Fourier lab (PDF)</a> <a class="pdf" href="reports/matlab-sinusoids-report.pdf" target="_blank" rel="noopener">MATLAB sinusoids lab (PDF)</a></div>
       </div>
       <div class="small">
         <figure class="shot fit"><img src="images/adder-schematic.png" alt="4-bit adder schematic in Quartus" loading="lazy"><figcaption>4-bit adder schematic in Quartus</figcaption></figure>
@@ -612,6 +673,15 @@ nav ul::-webkit-scrollbar{display:none}
 <section id="experience">
   <div class="wrap">
     <h2>Experience</h2>
+    <article class="project incoming">
+      <header>
+        <div>
+          <h3>Midé Technology</h3>
+          <p>Electrical Engineering Co-op, Test Systems and Automation, Woburn, MA</p>
+        </div>
+        <span class="status wip">Co-op · Jan – May 2027</span>
+      </header>
+    </article>
     <article class="project">
       <header>
         <div>
@@ -650,14 +720,15 @@ nav ul::-webkit-scrollbar{display:none}
     <p class="intro">Each skill points to where I've actually used it.</p>
     <div class="bench-scroll">
       <table class="bench">
-        <tr><th scope="row">Lab equipment</th><td>Oscilloscope, function generator, DMM, DC power supply, ADALM 2000 (Scopy), NI USB DAQ</td><td class="evidence"><a href="#labs">Circuits labs</a>, <a href="#servo">Joystick servo</a>, <a href="#sonar">Sonar rangefinder</a></td></tr>
-        <tr><th scope="row">Analog circuits</th><td>Inverting and summing op-amp amplifiers, RC circuits (time constant, frequency response), Thevenin equivalents, RLC circuit analysis</td><td class="evidence"><a href="#labs">Circuits labs</a></td></tr>
+        <tr><th scope="row">Lab equipment</th><td>Oscilloscope, function generator, DMM, DC power supply, ADALM 2000 (Scopy), NI USB DAQ</td><td class="evidence"><a href="#labs">Circuits labs</a>, <a href="#signals">Signals labs</a>, <a href="#servo">Joystick servo</a>, <a href="#sonar">Sonar rangefinder</a></td></tr>
+        <tr><th scope="row">Analog circuits</th><td>Inverting and summing op-amp amplifiers, active filters, instrumentation amplifiers (CMRR), RC circuits (time constant, frequency response), Thevenin equivalents</td><td class="evidence"><a href="#labs">Circuits labs</a></td></tr>
         <tr><th scope="row">EDA &amp; simulation</th><td>Altium Designer, LTspice (DC, transient, FFT), Quartus Prime</td><td class="evidence"><a href="#canboard">CAN board</a>, <a href="#labs">Circuits labs</a>, <a href="#servo">Joystick servo</a></td></tr>
         <tr><th scope="row">Digital &amp; FPGA</th><td>Intel DE1-SoC (Cyclone V), PWM generation, ADC interfacing, sensor interfacing over GPIO, K-map minimization, functional simulation</td><td class="evidence"><a href="#servo">Joystick servo</a>, <a href="#sonar">Sonar rangefinder</a>, <a href="#fpga">Display decoder</a></td></tr>
         <tr><th scope="row">Embedded</th><td>Arduino, sensors, relays, GPS, servo control, 3.3 V to 5 V level shifting, soldering</td><td class="evidence"><a href="#servo">Joystick servo</a>, <a href="#jacket">Heated jacket</a>, <a href="#cattle">Cattle EID</a></td></tr>
-        <tr><th scope="row">Languages</th><td>Python, C++, MATLAB, R</td><td class="evidence"><a href="#experience">Analogic co-op</a>, <a href="#labs">Circuits labs (MATLAB)</a></td></tr>
+        <tr><th scope="row">Embedded software</th><td>C++ on embedded Linux (ARM), memory-mapped I/O, bit masking, register-level servo control, multi-servo gait coordination, SSH, Make</td><td class="evidence"><a href="#spider">Spider robot</a></td></tr>
+        <tr><th scope="row">Languages</th><td>Python, C++, MATLAB, R</td><td class="evidence"><a href="#experience">Analogic co-op</a>, <a href="#spider">Spider robot (C++)</a>, <a href="#signals">Signals labs (MATLAB)</a></td></tr>
         <tr><th scope="row">Software &amp; tools</th><td>Git, GoogleTest, CMake, OpenCV, Linux, Windows</td><td class="evidence"><a href="#experience">Analogic co-op</a></td></tr>
-        <tr><th scope="row">Concepts</th><td>Digital logic design, embedded systems, PWM motor control, sampling, quantization, and aliasing, Fourier synthesis, object-oriented design, design patterns, unit testing</td><td class="evidence"><a href="#servo">Joystick servo</a>, <a href="#labs">Circuits labs</a>, <a href="#experience">Analogic co-op</a></td></tr>
+        <tr><th scope="row">Concepts</th><td>Digital logic design, embedded systems, PWM motor control, FFT spectral analysis and noise removal, sampling, quantization, and aliasing, object-oriented design, design patterns, unit testing</td><td class="evidence"><a href="#servo">Joystick servo</a>, <a href="#signals">Signals labs</a>, <a href="#spider">Spider robot</a>, <a href="#experience">Analogic co-op</a></td></tr>
         <tr><th scope="row">CAD</th><td>SolidWorks, AutoCAD</td><td class="evidence">Cat feeder</td></tr>
         <tr><th scope="row">PCB design</th><td>Hierarchical schematics, signal harnesses, power regulation (LDOs), CAN transceiver circuits, differential-pair routing, DRC, fabrication outputs and BOMs</td><td class="evidence"><a href="#canboard">CAN board</a></td></tr>
       </table>
@@ -689,6 +760,13 @@ nav ul::-webkit-scrollbar{display:none}
       <p class="intro">Short, dated notes on what I'm working on between big projects.</p>
     </div>
     <ul class="tight log" style="list-style:none;padding:0">
+      <li><time datetime="2026-12">Dec 2026</time> Got the spider robot walking, turning, and following a square path in C++.</li>
+      <li><time datetime="2026-12">Dec 2026</time> Accepted an Electrical Engineering Co-op at Midé Technology for Spring 2027.</li>
+      <li><time datetime="2026-12">Dec 2026</time> Built an AD627 instrumentation amplifier as the front end of an ECG circuit.</li>
+      <li><time datetime="2026-12">Dec 2026</time> Programmed a six-legged spider robot's leg servos in C++.</li>
+      <li><time datetime="2026-11">Nov 2026</time> Removed 60 Hz noise from an ECG signal in MATLAB using the FFT.</li>
+      <li><time datetime="2026-11">Nov 2026</time> Controlled the DE1-SoC's I/O from C++ through memory-mapped registers.</li>
+      <li><time datetime="2026-11">Nov 2026</time> Built and characterized an active high-pass filter on an LT1490 op-amp.</li>
       <li><time datetime="2026-11">Nov 2026</time> Designed my first PCB, a CAN FD transceiver board, for Electric Racing onboarding.</li>
       <li><time datetime="2026-11">Nov 2026</time> Finished joystick control of an RC servo through the DE1-SoC's ADC.</li>
       <li><time datetime="2026-11">Nov 2026</time> Measured RC circuit time constants and frequency response.</li>
@@ -775,16 +853,16 @@ nav ul::-webkit-scrollbar{display:none}
 <footer id="contact">
   <div class="wrap">
     <h2>Get in touch</h2>
-    <p class="intro" style="margin-bottom:1.25rem">Looking for electrical, hardware, and embedded co-ops for Spring 2027, and hardware or software internships for Summer 2027.</p>
+    <p class="intro" style="margin-bottom:1.25rem">Starting as an Electrical Engineering Co-op at Midé Technology in January 2027, and open to hardware, embedded, or software internships for Summer 2027.</p>
     <div class="links">
       <a class="btn primary" href="mailto:ronaldnguyen17@gmail.com" target="_top">Email me</a>
       <button class="btn copy-email" type="button" data-email="ronaldnguyen17@gmail.com">Copy email</button>
       <a class="btn" href="https://www.linkedin.com/in/ronaldnguyen77" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="https://github.com/rnguyen-77" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn pdf" href="Ronald_Nguyen_Resume.pdf?v=5" target="_blank" rel="noopener">Resume (PDF)</a>
+      <a class="btn pdf" href="Ronald_Nguyen_Resume.pdf?v=7" target="_blank" rel="noopener">Resume (PDF)</a>
     </div>
     <p class="email-line">ronaldnguyen17@gmail.com</p>
-    <small>Ronald Nguyen, Boston, MA. Last updated November 2026. More projects and photos are being added.</small>
+    <small>Ronald Nguyen, Boston, MA. Last updated December 2026. More projects and photos are being added.</small>
   </div>
 </footer>
 
