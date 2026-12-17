@@ -349,17 +349,13 @@ nav ul::-webkit-scrollbar{display:none}
           <p>Control hardware directly from C++ running on the board's ARM processor: first the DE1-SoC's LEDs, switches, and push buttons, then the 18 servos on a six-legged robot, building up to a full walking gait.</p>
           <h4>What I did</h4>
           <ul class="tight">
-            <li>Mapped the FPGA's I/O registers into a Linux program with /dev/mem and mmap, using bit masks to read switches and push buttons and set single LEDs without disturbing the others.</li>
-            <li>Built a 10-bit push-button counter with increment, decrement, shift, and reset, then refactored it into DE1SoCfpga and LEDControl classes, with setup and cleanup handled by the constructor and destructor.</li>
-            <li>Completed a Motor class that converts angles to PWM duty cycles (0.5–2.5 ms) and speeds to delay values, mirrors the right-side legs so a positive angle means forward and up on every leg, and checks a ready bit before each move.</li>
-            <li>Built a SpiderLeg class from three Motor objects to move a leg's hip, knee, and ankle together, and scripted three walking steps and a wave.</li>
-            <li>Fixed a jittery startup that hyperextended the legs: the legs now start flat, the knees lower from 90° to 45° in 5° steps, and the code waits 20 ms before polling the servos' ready bit so a new move can't start before the last one finishes.</li>
-            <li>Added backward walking, left and right turns, and a square-path routine to the Spider class on top of its tripod gait, each with a command in the menu.</li>
-            <li>Found an integer-division bug that made the servo speed setting do nothing, and a missing Makefile dependency that kept edits to Spider.cpp from being rebuilt.</li>
+            <li>Mapped the FPGA's I/O registers into C++ with /dev/mem and mmap, then built Motor and SpiderLeg classes that turn angles into PWM and move a leg's three servos together.</li>
+            <li>Fixed a jittery startup that hyperextended the legs: the legs now start flat, the knees lower in 5° steps, and moves wait on the servos' ready bit.</li>
+            <li>Added backward walking, left and right turns, and a square-path routine on top of the tripod gait, each with a menu command.</li>
+            <li>Fixed an integer-division bug that disabled the servo speed setting, and a missing Makefile dependency.</li>
           </ul>
           <h4>Challenges and results</h4>
-          <p>The robot's right-side servos are mounted mirrored, so the same angle moved them the opposite way; negating those angles inside the Motor class gave every leg one convention. To keep the servos from getting new commands mid-motion, each pose waits on the hardware's ready bit, then sends all three joint angles back to back so the leg moves as one. Both programs compiled without warnings and ran on the robot.</p>
-          <p>Turning took the most tuning. Each tripod lifts and swings its hips in the air, right legs one way and left legs the other, then all six legs push back to center on the ground, rotating the body about 13° per step. Seven steps made a 90° corner, and I cut each side from 8 steps to 5 after the robot walked into a wall. It finished the square close to where it started, with the small drift coming from foot slip on carpet.</p>
+          <p>The right-side servos are mounted mirrored, so I negated their angles in the Motor class to give every leg the same convention. Turning took the most tuning: each tripod swings its hips in the air, right legs one way and left legs the other, then all six legs push back to center on the ground, rotating the body about 13° per step. Seven steps made a 90° corner, and I cut each side from 8 steps to 5 after the robot walked into a wall. It finished the square close to where it started, with the small drift coming from foot slip on carpet.</p>
         </div>
       </div>
       <div class="gallery">
@@ -368,10 +364,6 @@ nav ul::-webkit-scrollbar{display:none}
         <figure class="shot"><img src="images/spider-square-path.jpg" alt="The robot partway around its square path" loading="lazy"><figcaption>Partway around the square path</figcaption></figure>
         <figure class="shot fit"><img src="images/spider-menu.png" alt="Terminal output of the command menu" loading="lazy"><figcaption>Command menu: forward, backward, left, right, path</figcaption></figure>
         <figure class="shot"><img src="images/spider-robot.jpg" alt="The Terasic Spider robot connected over Ethernet" loading="lazy"><figcaption>The Terasic Spider robot connected over Ethernet</figcaption></figure>
-        <figure class="shot"><img src="images/spider-leg-sequence.jpg" alt="Running the walking sequence on the front leg" loading="lazy"><figcaption>Running the walking sequence on the front leg</figcaption></figure>
-        <figure class="shot"><img src="images/spider-leg-moved.jpg" alt="Leg moved by the push-button program" loading="lazy"><figcaption>Leg moved by the push-button program</figcaption></figure>
-        <figure class="shot fit"><img src="images/spider-terminal.png" alt="Terminal output of the leg sequence" loading="lazy"><figcaption>Terminal output of the leg sequence</figcaption></figure>
-        <figure class="shot"><img src="images/de1-led-counter.jpg" alt="10-bit push-button counter on the DE1-SoC's LEDs" loading="lazy"><figcaption>10-bit push-button counter on the DE1-SoC's LEDs</figcaption></figure>
       </div>
       <div class="proj-foot">
         <a class="pdf" href="reports/spider-walking-report.pdf" target="_blank" rel="noopener">Spider walking lab report (PDF)</a>
